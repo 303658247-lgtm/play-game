@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>爽感飞机大战</title>
+<style>
+body{margin:0;background:black;overflow:hidden}
+canvas{display:block;margin:auto;background:#000}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script>
+const canvas=document.getElementById("game")
+const ctx=canvas.getContext("2d")
+canvas.width=window.innerWidth
+canvas.height=window.innerHeight
+
+let player={x:canvas.width/2,y:canvas.height-100,size:40}
+let bullets=[]
+let enemies=[]
+let score=0
+
+document.addEventListener("mousemove",e=>{
+player.x=e.clientX
+})
+
+document.addEventListener("click",()=>{
+bullets.push({x:player.x,y:player.y})
+})
+
+function spawnEnemy(){
+enemies.push({x:Math.random()*canvas.width,y:-20,size:30})
+}
+setInterval(spawnEnemy,600)
+
+function update(){
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+ctx.fillStyle="cyan"
+ctx.fillRect(player.x-20,player.y-20,40,40)
+
+ctx.fillStyle="yellow"
+bullets.forEach((b,i)=>{
+b.y-=8
+ctx.fillRect(b.x-3,b.y-10,6,20)
+})
+
+ctx.fillStyle="red"
+enemies.forEach((e,ei)=>{
+e.y+=3
+ctx.fillRect(e.x-20,e.y-20,40,40)
+
+bullets.forEach((b,bi)=>{
+if(Math.abs(b.x-e.x)<20 && Math.abs(b.y-e.y)<20){
+enemies.splice(ei,1)
+bullets.splice(bi,1)
+score++
+}
+})
+})
+
+ctx.fillStyle="white"
+ctx.font="20px Arial"
+ctx.fillText("Score:"+score,20,40)
+
+requestAnimationFrame(update)
+}
+update()
+</script>
+</body>
+</html>
